@@ -1,0 +1,6 @@
+import Link from 'next/link';
+import { ArrowUpRight } from 'lucide-react';
+import { company, navigation } from '@/data/company';
+import { services } from '@/data/services';
+import { Logo } from './shared';
+export function Footer(){return <footer className="site-footer"><div className="container"><div className="footer-grid"><div><Logo/><p>Connecting business ambitions<br/>with the people who make<br/>them possible.</p><a className="social-link" href={company.linkedin} target="_blank" rel="noreferrer" aria-label="Texta on LinkedIn"><span className="linkedin-mark">in</span><ArrowUpRight size={14}/></a></div><div><h3>Explore</h3>{navigation.map(([href,title])=><Link key={href} href={href}>{title}</Link>)}</div><div><h3>Hiring solutions</h3>{services.map(s=><Link key={s.slug} href={`/services/${s.slug}`}>{s.title}</Link>)}</div><div><h3>Start a conversation</h3><a href={`mailto:${company.email}`}>{company.email}<ArrowUpRight size={14}/></a><p className="footer-note">For your next hire.<br/>For your next chapter.</p></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} Texta Consultancy Services</span><div><Link href="/privacy-policy">Privacy policy</Link><Link href="/terms">Terms & conditions</Link></div></div></div></footer>}

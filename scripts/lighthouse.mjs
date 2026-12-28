@@ -1,0 +1,7 @@
+import lighthouse from 'lighthouse';
+import {launch} from 'chrome-launcher';
+import {chromium} from '@playwright/test';
+import fs from 'node:fs/promises';
+await fs.mkdir('reports',{recursive:true});
+const chrome=await launch({chromePath:chromium.executablePath(),chromeFlags:['--headless','--no-sandbox','--disable-dev-shm-usage']});
+try{for(const desktop of [false,true]){const name=desktop?'desktop':'mobile';const result=await lighthouse('http://127.0.0.1:3000',{port:chrome.port,output:['html','json'],logLevel:'error',onlyCategories:['performance','accessibility','best-practices','seo']},desktop?{extends:'lighthouse:default',settings:{formFactor:'desktop',screenEmulation:{mobile:false,width:1440,height:900,deviceScaleFactor:1,disabled:false},throttling:{rttMs:40,throughputKbps:10240,cpuSlowdownMultiplier:1,requestLatencyMs:0,downloadThroughputKbps:0,uploadThroughputKbps:0}}}:undefined);await fs.writeFile(`reports/lighthouse-${name}.html`,result.report[0]);await fs.writeFile(`reports/lighthouse-${name}.json`,result.report[1]);console.log(name,JSON.stringify({scores:Object.fromEntries(Object.entries(result.lhr.categories).map(([key,value])=>[key,Math.round(value.score*100)])),LCP:result.lhr.audits['largest-contentful-paint'].displayValue,CLS:result.lhr.audits['cumulative-layout-shift'].displayValue,TBT:result.lhr.audits['total-blocking-time'].displayValue}));}}finally{await chrome.kill()}

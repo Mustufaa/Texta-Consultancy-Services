@@ -1,0 +1,10 @@
+import fs from 'node:fs';
+function update(path,fn){fs.writeFileSync(path,fn(fs.readFileSync(path,'utf8')))}
+update('src/app/layout.tsx',s=>s.replace('${manrope.variable} ${lora.variable}','${manrope.variable} ${lora.variable} ${inter.variable}'));
+update('src/components/hero.tsx',s=>s.replace("import { Visual } from './three/visual';","import { Visual } from './three/visual';\nimport { TextEffect } from './ui/text-effect';").replace("image:'/assets/asset-3.webp',primary:'Explore our expertise'","image:'/assets/team.jpg',primary:'Explore our expertise'").replace("image:'/assets/asset-4.webp',primary:'Share your profile'","image:'/assets/asset-3.webp',primary:'Share your profile'").replace('<h1>{slide.title}<em>','<h1>{reduced?slide.title:<TextEffect as="span" preset="fade" per="word" speedReveal={2}>{slide.title}</TextEffect>}<em>'));
+update('src/components/forms/enquiry-form.tsx',s=>s.replace("import { useRef, useState }", "import { useEffect, useRef, useState }").replace('handleSubmit,setError,formState','handleSubmit,setError,setValue,formState').replace(" const candidate=mode==='candidate';", " useEffect(()=>{if(mode!=='employer')return;const params=new URLSearchParams(window.location.search);const context=['service','expertise','industry'].map(key=>params.get(key)).filter(Boolean).join(' · ');if(context)setValue('message',`I would like to discuss ${context.replaceAll('-',' ')}.`);},[mode,setValue]);\n const candidate=mode==='candidate';"));
+update('src/data/industries.ts',s=>s.replace("image:'/assets/asset-4.webp'","image:'/assets/team.jpg'"));
+const packageJson=JSON.parse(fs.readFileSync('package.json','utf8'));
+for(const group of ['dependencies','devDependencies'])for(const name of Object.keys(packageJson[group])){packageJson[group][name]=JSON.parse(fs.readFileSync(`node_modules/${name}/package.json`,'utf8')).version;}
+packageJson.scripts.format='prettier --write src tests scripts *.ts *.mjs *.json README.md';
+fs.writeFileSync('package.json',JSON.stringify(packageJson,null,2)+'\n');

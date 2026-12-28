@@ -1,0 +1,12 @@
+import { chromium } from '@playwright/test';
+import fs from 'node:fs/promises';
+await fs.mkdir('reports',{recursive:true});
+const browser=await chromium.launch({headless:true});
+const page=await browser.newPage({viewport:{width:1440,height:1000},reducedMotion:'reduce'});
+await page.goto('http://127.0.0.1:3000',{waitUntil:'networkidle'});
+await page.screenshot({path:'reports/home-desktop.png',fullPage:true});
+await page.setViewportSize({width:390,height:844});
+await page.screenshot({path:'reports/home-mobile.png',fullPage:true});
+await page.goto('http://127.0.0.1:3000/contact',{waitUntil:'networkidle'});
+await page.screenshot({path:'reports/contact-mobile.png',fullPage:true});
+await browser.close();

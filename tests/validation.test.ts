@@ -1,0 +1,8 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { enquirySchema,validateResumeMeta,validateResumeContent,MAX_RESUME_BYTES } from '../src/lib/validation';
+const employer={mode:'employer',name:'Test Employer',email:'test@example.com',phone:'+91 99999 99999',company:'Example',role:'SAP consultant',skills:'SAP ABAP',positions:'2',employment:'Permanent',timeline:'Within 1 month',consent:true};
+test('accepts complete employer and candidate briefs',()=>{assert.ok(enquirySchema.safeParse(employer).success);assert.ok(enquirySchema.safeParse({...employer,mode:'candidate',location:'Pune',experience:'3–5 years'}).success)});
+test('requires consent and rejects blank or invalid role-specific fields',()=>{for(const patch of [{consent:false},{email:'invalid'},{name:' '},{role:' '},{positions:'-1'},{positions:'10001'},{company:''},{linkedin:'javascript:alert(1)'}])assert.equal(enquirySchema.safeParse({...employer,...patch}).success,false);assert.equal(enquirySchema.safeParse({...employer,mode:'candidate'}).success,false)});
+test('rejects oversized, empty and disallowed resume files',()=>{assert.ok(validateResumeMeta({name:'cv.pdf',type:'application/pdf',size:MAX_RESUME_BYTES+1}));assert.ok(validateResumeMeta({name:'cv.exe',type:'',size:12}));assert.ok(validateResumeMeta({name:'cv.docx',type:'',size:0}));assert.equal(validateResumeMeta({name:'cv.pdf',type:'application/pdf',size:100}),null)});
+test('rejects extension spoofing and macro-bearing documents',()=>{assert.ok(validateResumeContent('cv.pdf',new TextEncoder().encode('<html>')));assert.ok(validateResumeContent('cv.docx',new Uint8Array([80,75,3,4])));assert.equal(validateResumeContent('cv.pdf',new TextEncoder().encode('%PDF-1.4\n')),null)});
